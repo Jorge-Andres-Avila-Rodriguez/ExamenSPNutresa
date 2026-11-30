@@ -1,7 +1,10 @@
 /**
  * CAPA CONTROLADOR
  *
- * Aquí van los @RestController que exponen los endpoints REST (/api/...).
+ * Aquí van los @RestController que exponen los endpoints REST:
+ *  - EditorialController -> /api/editoriales
+ *  - ComicController     -> /api/comics
+ *
  * El controlador SOLO habla con la capa de servicio, nunca con el repositorio.
  *
  * Recuerda habilitar CORS para que el front en React pueda consumir la API

@@ -12,17 +12,17 @@ Este repositorio ya trae el proyecto base **vacío**, listo para que escribas tu
 
 ```
 examen1springbootnutresa/
-├── pom.xml                         ← dependencias ya configuradas (Web, JPA, Validation, H2)
+├── pom.xml                         ← dependencias ya configuradas (Web, JPA, H2)
 ├── mvnw / mvnw.cmd                 ← Maven Wrapper (no necesitas instalar Maven)
 ├── README.md                       ← este enunciado
 └── src/
     ├── main/
     │   ├── java/com/nutresa/comics/
     │   │   ├── ComicsApplication.java   ← clase principal (NO modificar)
-    │   │   ├── model/                   ← 🟡 TODO: tus 2 entidades
-    │   │   ├── repository/              ← 🟡 TODO: tus 2 repositorios
-    │   │   ├── service/                 ← 🟡 TODO: tus 2 servicios
-    │   │   └── controller/              ← 🟡 TODO: tus 2 controladores
+    │   │   ├── model/                   ← 🟡 TODO: Editorial y Comic
+    │   │   ├── repository/              ← 🟡 TODO: 2 repositorios
+    │   │   ├── service/                 ← 🟡 TODO: 2 servicios
+    │   │   └── controller/              ← 🟡 TODO: 2 controladores
     │   └── resources/
     │       └── application.properties   ← configuración de H2 ya lista
     └── test/java/com/nutresa/comics/
@@ -31,66 +31,74 @@ examen1springbootnutresa/
 
 > Cada carpeta tiene un `package-info.java` que explica qué va en esa capa. **No crees clases fuera de estas 4 carpetas** (salvo una clase de configuración de CORS, si la necesitas).
 
-**Requisitos:** Java 17+, Maven 3.9+ (o el que trae tu IDE), Node.js 18+.
+**Requisitos:** Java 17+, Node.js 18+.
 
 ---
 
-## 🦸 Temática: elige UNA pareja de entidades
+## 🦸 Entidades del examen
 
-| # | Entidad UNO (padre) | Entidad MUCHOS (hija) | Relación |
-|---|---------------------|-----------------------|----------|
-| 1 | `Editorial`         | `Comic`               | Una editorial publica muchos cómics |
-| 2 | `Universo`          | `Superheroe`          | Un universo tiene muchos superhéroes |
-| 3 | `Superheroe`        | `Poder`               | Un superhéroe tiene muchos poderes |
-| 4 | `Serie`             | `Numero` (issue)      | Una serie tiene muchos números publicados |
-| 5 | `Equipo`            | `Integrante`          | Un equipo (Liga, Vengadores…) tiene muchos integrantes |
-| 6 | `Villano`           | `Crimen`              | Un villano comete muchos crímenes |
-| 7 | `Autor`             | `Historieta`          | Un autor escribe muchas historietas |
+**Una `Editorial` publica muchos `Comic`.** (Relación 1:N)
 
-> Si quieres proponer otra pareja con temática de cómic, pídele aprobación al docente **antes** de empezar.
+### `Editorial` (lado UNO)
 
-### Ejemplo de atributos (pareja 1 – solo como guía, no la copies tal cual)
+| Atributo | Tipo Java | Ejemplo |
+|----------|-----------|---------|
+| `id` | `UUID` | `3f2b8c1e-9a4d-4e6b-8f1a-2c7d9e0b5a11` |
+| `nombre` | `String` | `"DC Comics"` |
+| `paisOrigen` | `String` | `"Estados Unidos"` |
+| `anioFundacion` | `Integer` | `1934` |
+| `sitioWeb` | `String` | `"https://www.dc.com"` |
+| `activa` | `Boolean` | `true` |
+| `comics` | `List<Comic>` | relación `@OneToMany(mappedBy = "editorial")` |
 
-| Editorial | Comic |
-|-----------|-------|
-| `id` (Long) | `id` (Long) |
-| `nombre` (String) | `titulo` (String) |
-| `paisOrigen` (String) | `numeroEdicion` (Integer) |
-| `anioFundacion` (Integer) | `fechaPublicacion` (LocalDate) |
-| `sitioWeb` (String) | `precio` (Double) |
-| `activa` (Boolean) | `esPrimeraEdicion` (Boolean) |
-| `List<Comic> comics` → `@OneToMany` | `Editorial editorial` → `@ManyToOne` |
+### `Comic` (lado MUCHOS)
+
+| Atributo | Tipo Java | Ejemplo |
+|----------|-----------|---------|
+| `id` | `UUID` | `a91c4d2e-7b3f-4c8a-9e1d-5f6b2a8c0d44` |
+| `titulo` | `String` | `"Batman: Year One"` |
+| `numeroEdicion` | `Integer` | `404` |
+| `fechaPublicacion` | `LocalDate` | `1987-02-01` |
+| `precio` | `Double` | `12.99` |
+| `esPrimeraEdicion` | `Boolean` | `true` |
+| `editorial` | `Editorial` | relación `@ManyToOne` + `@JoinColumn(name = "editorial_id")` |
+
+> El `id` y el campo de la relación **no** cuentan dentro de los 5 atributos.
+
+### Cómo generar el `id` como UUID
+
+```java
+@Id
+@GeneratedValue(strategy = GenerationType.UUID)
+private UUID id;
+```
 
 ---
 
 ## ✅ Requisitos del back-end
 
 ### 1. Capa **modelo** (`model/`)
-- Dos clases anotadas con `@Entity`.
-- Cada entidad tiene **`id`** (`@Id` + `@GeneratedValue`) **y 5 atributos propios** (el `id` y el campo de la relación **no** cuentan dentro de los 5).
-- Usa **al menos 3 tipos de dato distintos** por entidad (ej.: `String`, `Integer`/`Double`, `LocalDate`, `Boolean`).
-- Relación **1:N**:
-  - Lado UNO: `@OneToMany(mappedBy = "...")`
-  - Lado MUCHOS: `@ManyToOne` + `@JoinColumn(name = "..._id")`
+- Las clases `Editorial` y `Comic` anotadas con `@Entity`, con **exactamente** los atributos de las tablas anteriores.
+- `id` de tipo `UUID` generado automáticamente.
+- Relación **1:N** bien mapeada (`@OneToMany` / `@ManyToOne`).
 - Evita la recursión infinita al serializar JSON (pista: `@JsonIgnore`, o `@JsonManagedReference` / `@JsonBackReference`).
-- Al menos **2 validaciones** por entidad (`@NotBlank`, `@Size`, `@Positive`, `@PastOrPresent`, …).
 - Constructor vacío, getters y setters.
 
 ### 2. Capa **repositorio** (`repository/`)
-- Una interfaz por entidad que extienda `JpaRepository<Entidad, Long>`.
+- `EditorialRepository extends JpaRepository<Editorial, UUID>`
+- `ComicRepository extends JpaRepository<Comic, UUID>`
 
 ### 3. Capa **servicio** (`service/`)
-- Una clase `@Service` por entidad que use su repositorio (inyección por constructor).
+- `EditorialService` y `ComicService` anotadas con `@Service`, usando su repositorio (inyección por constructor).
 - Métodos mínimos: `listar()`, `buscarPorId(id)`, `crear(entidad)`, `actualizar(id, entidad)`, `eliminar(id)`.
 - Si el registro no existe, lanzar una excepción o devolver un `Optional` vacío (el controlador debe responder **404**).
 
 ### 4. Capa **controlador** (`controller/`)
-- Un `@RestController` por entidad, bajo la ruta `/api/...`.
+- `EditorialController` y `ComicController` anotados con `@RestController`, bajo la ruta `/api/...`.
 - El controlador **solo** usa el servicio, **nunca** el repositorio directamente.
-- Usa `@Valid` en los `@RequestBody`.
 - Habilita **CORS** para `http://localhost:5173` (`@CrossOrigin`).
 
-### Endpoints mínimos (ejemplo con la pareja 1)
+### Endpoints mínimos
 
 | Método | Ruta | Descripción | Código esperado |
 |--------|------|-------------|-----------------|
@@ -105,7 +113,22 @@ examen1springbootnutresa/
 | PUT    | `/api/comics/{id}`       | Actualizar           | 200 / 404 |
 | DELETE | `/api/comics/{id}`       | Eliminar             | 204 / 404 |
 
-Ejemplo de JSON para crear un hijo asociado a su padre:
+> `{id}` es un UUID, por ejemplo: `GET /api/editoriales/3f2b8c1e-9a4d-4e6b-8f1a-2c7d9e0b5a11`
+
+Ejemplo de JSON para crear una editorial:
+
+```json
+POST /api/editoriales
+{
+  "nombre": "DC Comics",
+  "paisOrigen": "Estados Unidos",
+  "anioFundacion": 1934,
+  "sitioWeb": "https://www.dc.com",
+  "activa": true
+}
+```
+
+Ejemplo de JSON para crear un cómic asociado a su editorial:
 
 ```json
 POST /api/comics
@@ -115,7 +138,7 @@ POST /api/comics
   "fechaPublicacion": "1987-02-01",
   "precio": 12.99,
   "esPrimeraEdicion": true,
-  "editorial": { "id": 1 }
+  "editorial": { "id": "3f2b8c1e-9a4d-4e6b-8f1a-2c7d9e0b5a11" }
 }
 ```
 
@@ -133,13 +156,13 @@ npm run dev          # http://localhost:5173
 ```
 
 El front debe:
-1. Tener una vista/sección por cada entidad.
+1. Tener una vista/sección para **Editoriales** y otra para **Cómics**.
 2. **Listar** los registros en una tabla.
 3. **Crear** y **editar** con un formulario (los 5 atributos).
 4. **Eliminar** con un botón (con confirmación).
-5. En el formulario de la entidad **hija**, usar un `<select>` que cargue los registros de la entidad **padre** desde la API para asignar la relación.
+5. En el formulario de **Cómic**, usar un `<select>` que cargue las editoriales desde la API para asignar la relación.
 6. Consumir la API con `fetch` o `axios` (URL base: `http://localhost:8080/api`).
-7. Mostrar en la tabla de la entidad hija el nombre del padre al que pertenece.
+7. Mostrar en la tabla de cómics el nombre de la editorial a la que pertenece.
 
 ---
 
@@ -151,6 +174,7 @@ El front debe:
 mvnw.cmd spring-boot:run      # Windows (CMD / PowerShell)
 ```
 > No necesitas tener Maven instalado: el *Maven Wrapper* (`mvnw`) lo descarga solo. También puedes ejecutar `ComicsApplication` desde tu IDE.
+
 - API: `http://localhost:8080/api/...`
 - Consola H2: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:comicsdb`, usuario `sa`, sin contraseña)
 
@@ -166,12 +190,12 @@ npm run dev
 
 | Criterio | Peso |
 |----------|------|
-| **Modelo**: 2 entidades, 5 atributos c/u, tipos variados, validaciones | 15 % |
+| **Modelo**: `Editorial` y `Comic` con `id` UUID y sus 5 atributos | 15 % |
 | **Relación 1:N** correctamente mapeada y sin recursión en el JSON | 15 % |
 | **Repositorio** y **Servicio** bien separados (inyección por constructor) | 15 % |
 | **Controlador**: CRUD completo, rutas REST, códigos HTTP correctos | 20 % |
 | **Front React**: listar, crear, editar y eliminar ambas entidades | 20 % |
-| **Front React**: `<select>` del padre en el formulario del hijo | 5 % |
+| **Front React**: `<select>` de editorial en el formulario de cómic | 5 % |
 | Buenas prácticas: nombres claros, código ordenado, commits frecuentes | 5 % |
 | Evidencias y sustentación | 5 % |
 | **Total** | **100 %** |
@@ -197,9 +221,10 @@ npm run dev
 
 ## 💡 Pistas
 
-- Si al listar el padre obtienes un JSON infinito o un `StackOverflowError`, revisa las anotaciones de Jackson en la relación.
+- Si al listar editoriales obtienes un JSON infinito o un `StackOverflowError`, revisa las anotaciones de Jackson en la relación.
 - Si el front muestra un error de **CORS** en la consola del navegador, revisa `@CrossOrigin` en tus controladores.
 - `ResponseEntity` te permite controlar el código HTTP de respuesta (`ResponseEntity.notFound().build()`, `ResponseEntity.status(HttpStatus.CREATED).body(...)`).
+- En `@PathVariable` recibe el id como `UUID id`; Spring lo convierte automáticamente desde el texto de la URL.
 - La base de datos H2 es **en memoria**: los datos se borran cada vez que reinicias la aplicación.
 
 ---
@@ -207,5 +232,4 @@ npm run dev
 ## 🧑‍🎓 Datos del estudiante
 
 - **Nombre:**
-- **Pareja de entidades elegida:**
 - **Link del repositorio:**
