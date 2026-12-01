@@ -1,4 +1,4 @@
-# 💥 Examen 1 – Spring Boot + React: **Universo Cómic**
+# 💥 Examen 1 – Spring Boot + React: **Universo Cómic equipos max 3 personas**
 
 ## 🎯 Objetivo
 
@@ -229,7 +229,3 @@ npm run dev
 
 ---
 
-## 🧑‍🎓 Datos del estudiante
-
-- **Nombre:**
-- **Link del repositorio:**
