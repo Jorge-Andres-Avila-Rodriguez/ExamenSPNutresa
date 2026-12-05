@@ -35,6 +35,8 @@
 ![alt text](image-17.png)
 
 
+Asistente en desarrollo de software
+Estudiante:
 Jorge Andres Avila Rodriguez
 jorgeandresavilarodriguez@gmail.com
 joavila@cesde.net
