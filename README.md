@@ -227,5 +227,7 @@ npm run dev
 - En `@PathVariable` recibe el id como `UUID id`; Spring lo convierte automáticamente desde el texto de la URL.
 - La base de datos H2 es **en memoria**: los datos se borran cada vez que reinicias la aplicación.
 
----
+- Datos del estudiante: Jorge Andres Avila Rodriguez
+- link de tu repositorio: https://github.com/Jorge-Andres-Avila-Rodriguez/ExamenSPNutresa/tree/feature/comics-api
+--- 
 
